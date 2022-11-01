@@ -36,6 +36,10 @@ FIXUP = 'fixup'
 SQUASH = 'squash'
 UPDATE_REF = 'update-ref'
 EXEC = 'exec'
+LABEL = 'label'
+RESET = 'reset'
+MERGE = 'merge'
+
 COMMANDS = (
     PICK,
     REWORD,
@@ -52,6 +56,9 @@ ABBREV = {
     's': SQUASH,
     'x': EXEC,
     'u': UPDATE_REF,
+    'l': LABEL,
+    't': RESET,
+    'm': MERGE,
 }
 
 
@@ -239,6 +246,21 @@ class Editor(QtWidgets.QWidget):
             )
             % re_comment_char
         )
+        label_or_reset_rgx = re.compile(
+          r'^\s*(%s)?\s*(l|label|r|reset)\s+(.+)$' % re_comment_char
+        )
+        merge_rgx = re.compile(
+            (
+                r'^\s*(%s)?\s*'
+                r'(m|merge)'
+                r'(?P<mod>\s+\-(C|c))?'
+                r'\s+([0-9a-f]{7,40})'
+                r'\s+(.+)'
+                r'\s+\#\s+(.+)$'
+            )
+            % re_comment_char
+        )
+
         for line in insns.splitlines():
             match = pick_rgx.match(line)
             if match:
@@ -263,6 +285,26 @@ class Editor(QtWidgets.QWidget):
                 command = unabbrev(match.group(2))
                 branch = match.group(3)
                 self.tree.add_item(idx, enabled, command, branch=branch)
+                idx += 1
+                continue
+            match = label_or_reset_rgx.match(line)
+            if match:
+                enabled = match.group(1) is None
+                command = unabbrev(match.group(2))
+                label = match.group(3)
+                self.tree.add_item(idx, enabled, command, label=label)
+                idx += 1
+                continue
+            match = merge_rgx.match(line)
+            if match:
+                enabled = match.group(1) is None
+                command = unabbrev(match.group(2))
+                modifier = match.group(4)
+                oid = match.group(5)
+                label = match.group(6)
+                summary = match.group(7)
+                self.tree.add_item(idx, enabled, command, modifier=modifier, oid=oid,
+                    label=label, summary=summary)
                 idx += 1
                 continue
 
@@ -387,7 +429,8 @@ class RebaseTreeWidget(standard.DraggableTreeWidget):
         self.items_moved.connect(self.decorate)
 
     def add_item(
-      self, idx, enabled, command, oid='', summary='', cmdexec='', branch=''
+      self, idx, enabled, command, oid='', summary='', cmdexec='', branch='',
+      label='', modifier='',
     ):
         comment_char = self.comment_char
         item = RebaseTreeWidgetItem(
@@ -398,6 +441,8 @@ class RebaseTreeWidget(standard.DraggableTreeWidget):
             summary=summary,
             cmdexec=cmdexec,
             branch=branch,
+            label=label,
+            modifier=modifier,
             comment_char=comment_char,
         )
         self.invisibleRootItem().addChild(item)
@@ -444,7 +489,7 @@ class RebaseTreeWidget(standard.DraggableTreeWidget):
 
     def selection_changed(self):
         item = self.selected_item()
-        if item is None or not item.is_commit():
+        if item is None or not item.has_oid():
             return
         context = self.context
         oid = item.oid
@@ -563,6 +608,8 @@ class RebaseTreeWidgetItem(QtWidgets.QTreeWidgetItem):
         summary='',
         cmdexec='',
         branch='',
+        label='',
+        modifier='',
         comment_char='#',
         parent=None,
     ):
@@ -574,6 +621,8 @@ class RebaseTreeWidgetItem(QtWidgets.QTreeWidgetItem):
         self.summary = summary
         self.cmdexec = cmdexec
         self.branch = branch
+        self.label = label
+        self.modifier = modifier
         self.comment_char = comment_char
 
         # if core.abbrev is set to a higher value then we will notice by
@@ -591,6 +640,12 @@ class RebaseTreeWidgetItem(QtWidgets.QTreeWidgetItem):
         elif self.is_update_ref():
             self.setText(3, '')
             self.setText(4, branch)
+        elif self.is_label_or_reset():
+            self.setText(3, '')
+            self.setText(4, label)
+        elif self.is_merge():
+            self.setText(3, oid)
+            self.setText(4, label)
         else:
             self.setText(3, oid)
             self.setText(4, summary)
@@ -599,6 +654,10 @@ class RebaseTreeWidgetItem(QtWidgets.QTreeWidgetItem):
         flags = flags | Qt.ItemIsDragEnabled
         flags = flags & ~Qt.ItemIsDropEnabled
         self.setFlags(flags)
+
+        # remove checkbox for non-commit items
+        if not (self.is_commit() or self.is_merge_or_update_ref()):
+            self.setData(self.ENABLED_COLUMN, Qt.CheckStateRole, None)
 
     def __eq__(self, other):
         return self is other
@@ -615,6 +674,8 @@ class RebaseTreeWidgetItem(QtWidgets.QTreeWidgetItem):
             summary=self.summary,
             cmdexec=self.cmdexec,
             branch=self.branch,
+            label=self.label,
+            modifier=self.modifier,
             comment_char=self.comment_char,
         )
 
@@ -624,6 +685,15 @@ class RebaseTreeWidgetItem(QtWidgets.QTreeWidgetItem):
             idx = 0
         elif self.is_update_ref():
             items = [UPDATE_REF]
+            idx = 0
+        elif self.is_label():
+            items = [LABEL]
+            idx = 0
+        elif self.is_reset():
+            items = [RESET]
+            idx = 0
+        elif self.is_merge():
+            items = [MERGE]
             idx = 0
         else:
             items = COMMANDS
@@ -648,9 +718,25 @@ class RebaseTreeWidgetItem(QtWidgets.QTreeWidgetItem):
         return self.command == UPDATE_REF
 
     def is_commit(self):
-        return bool(
-          not (self.is_exec() or self.is_update_ref()) and self.oid and self.summary
-        )
+        return self.command in set([PICK, REWORD, EDIT, FIXUP, SQUASH])
+
+    def has_oid(self):
+        return bool(self.oid)
+
+    def is_label(self):
+        return self.command == LABEL
+
+    def is_reset(self):
+        return self.command == RESET
+
+    def is_label_or_reset(self):
+        return self.is_label() or self.is_reset()
+
+    def is_merge(self):
+        return self.command == MERGE
+
+    def is_merge_or_update_ref(self):
+        return self.is_merge() or self.is_update_ref()
 
     def value(self):
         """Return the serialized representation of an item"""
@@ -662,6 +748,11 @@ class RebaseTreeWidgetItem(QtWidgets.QTreeWidgetItem):
             return '%s%s %s' % (comment, self.command, self.cmdexec)
         if self.is_update_ref():
             return '%s%s %s' % (comment, self.command, self.branch)
+        if self.is_label_or_reset():
+            return '%s%s %s' % (comment, self.command, self.label)
+        if self.is_merge():
+            return '%s%s -%s %s %s' % (comment, self.command, self.modifier,
+                self.oid, self.label)
         return '%s%s %s %s' % (comment, self.command, self.oid, self.summary)
 
     def is_enabled(self):
@@ -708,6 +799,9 @@ squash = use commit, but meld into previous commit
 fixup = like "squash", but discard this commit's log message
 exec = run command (the rest of the line) using shell
 update-ref = update branches that point to commits
+label = label current HEAD with a name
+reset = reset HEAD to a label
+merge = create a merge commit using the original merge commit's message
 
 These lines can be re-ordered; they are executed from top to bottom.
 
