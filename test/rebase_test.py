@@ -39,12 +39,14 @@ def test_parse_with_empty_string():
 
 
 def test_parse_pick():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'pick 97e14c2 a comment\n'
             'p 97e14c2 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -59,12 +61,14 @@ def test_parse_pick():
 
 
 def test_parse_pick_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# pick 97e14c2 a comment\n'
             '# p 97e14c2 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -79,12 +83,14 @@ def test_parse_pick_disabled():
 
 
 def test_parse_reword():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'reword 97e14c2 a comment\n'
             'r 97e14c2 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -99,12 +105,14 @@ def test_parse_reword():
 
 
 def test_parse_reword_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# reword 97e14c2 a comment\n'
             '# r 97e14c2 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -119,12 +127,14 @@ def test_parse_reword_disabled():
 
 
 def test_parse_edit():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'edit 97e14c2 a comment\n'
             'e 97e14c2 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -139,12 +149,14 @@ def test_parse_edit():
 
 
 def test_parse_edit_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# edit 97e14c2 a comment\n'
             '# e 97e14c2 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -159,12 +171,14 @@ def test_parse_edit_disabled():
 
 
 def test_parse_squash():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'squash 97e14c2 a comment\n'
             's 97e14c2 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -179,12 +193,14 @@ def test_parse_squash():
 
 
 def test_parse_squash_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# squash 97e14c2 a comment\n'
             '# s 97e14c2 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -199,12 +215,14 @@ def test_parse_squash_disabled():
 
 
 def test_parse_drop():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'drop 97e14c2 a comment\n'
             'd 97e14c2 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -219,12 +237,14 @@ def test_parse_drop():
 
 
 def test_parse_drop_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# drop 97e14c2 a comment\n'
             '# d 97e14c2 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -239,12 +259,14 @@ def test_parse_drop_disabled():
 
 
 def test_parse_fixup():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'fixup 97e14c2 fixup! a comment\n'
             'f 97e14c2 fixup! a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -260,12 +282,14 @@ def test_parse_fixup():
 
 
 def test_parse_fixup_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# fixup 97e14c2 fixup! a comment\n'
             '# f 97e14c2 fixup! a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -281,12 +305,14 @@ def test_parse_fixup_disabled():
 
 
 def test_parse_fixup_use_commit_message():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'fixup -C 97e14c2 fixup! a comment\n'
             'f -C 97e14c2 fixup! a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -302,12 +328,14 @@ def test_parse_fixup_use_commit_message():
 
 
 def test_parse_fixup_use_commit_message_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# fixup -C 97e14c2 fixup! a comment\n'
             '# f -C 97e14c2 fixup! a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -323,12 +351,14 @@ def test_parse_fixup_use_commit_message_disabled():
 
 
 def test_parse_fixup_reword():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'fixup -c 97e14c2 fixup! a comment\n'
             'f -c 97e14c2 fixup! a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -344,12 +374,14 @@ def test_parse_fixup_reword():
 
 
 def test_parse_fixup_reword_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# fixup -c 97e14c2 fixup! a comment\n'
             '# f -c 97e14c2 fixup! a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -365,12 +397,14 @@ def test_parse_fixup_reword_disabled():
 
 
 def test_parse_break():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'break\n'
             'b\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -382,12 +416,14 @@ def test_parse_break():
 
 
 def test_parse_break_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# break\n'
             '# b\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -399,12 +435,14 @@ def test_parse_break_disabled():
 
 
 def test_parse_label():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'label foo-bar\n'
             'l foo-bar\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -417,12 +455,14 @@ def test_parse_label():
 
 
 def test_parse_label_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# label foo-bar\n'
             '# l foo-bar\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -435,12 +475,14 @@ def test_parse_label_disabled():
 
 
 def test_parse_reset():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'reset foo-bar\n'
             't foo-bar\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -454,12 +496,14 @@ def test_parse_reset():
 
 
 def test_parse_reset_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# reset foo-bar\n'
             '# t foo-bar\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -473,12 +517,14 @@ def test_parse_reset_disabled():
 
 
 def test_parse_reset_comment():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'reset foo-bar # a comment\n'
             't foo-bar # a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -492,12 +538,14 @@ def test_parse_reset_comment():
 
 
 def test_parse_reset_comment_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# reset foo-bar # a comment\n'
             '# t foo-bar # a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -511,12 +559,14 @@ def test_parse_reset_comment_disabled():
 
 
 def test_parse_merge():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'merge foo-bar # a comment\n'
             'm foo-bar # a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -532,12 +582,14 @@ def test_parse_merge():
 
 
 def test_parse_merge_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# merge foo-bar # a comment\n'
             '# m foo-bar # a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -553,12 +605,14 @@ def test_parse_merge_disabled():
 
 
 def test_parse_merge_commit():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'merge -C 97e14c2 foo-bar\n'
             'm -C 97e14c2 foo-bar\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -574,12 +628,14 @@ def test_parse_merge_commit():
 
 
 def test_parse_merge_commit_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# merge -C 97e14c2 foo-bar\n'
             '# m -C 97e14c2 foo-bar\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -595,12 +651,14 @@ def test_parse_merge_commit_disabled():
 
 
 def test_parse_merge_commit_reword():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'merge -c 97e14c2 foo-bar\n'
             'm -c 97e14c2 foo-bar\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -616,12 +674,14 @@ def test_parse_merge_commit_reword():
 
 
 def test_parse_merge_commit_reword_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# merge -c 97e14c2 foo-bar\n'
             '# m -c 97e14c2 foo-bar\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -637,12 +697,14 @@ def test_parse_merge_commit_reword_disabled():
 
 
 def test_parse_update_ref():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'update-ref refs/head/foo\n'
             'u refs/head/foo\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -655,12 +717,14 @@ def test_parse_update_ref():
 
 
 def test_parse_update_ref_disabled():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             '# update-ref refs/head/foo\n'
             '# u refs/head/foo\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     for instruction in instructions:
@@ -673,6 +737,7 @@ def test_parse_update_ref_disabled():
 
 
 def test_parse_grouping():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'label foo\n'
@@ -683,6 +748,7 @@ def test_parse_grouping():
             'pick 97e14c5 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     assert instructions[0].group is None  # label
@@ -695,6 +761,7 @@ def test_parse_grouping():
 
 
 def test_parse_nested_grouping():
+    # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
             'label foo\n'
@@ -713,6 +780,7 @@ def test_parse_nested_grouping():
             'pick 97e14c7 a comment\n'
         )
     )
+    # fmt: on
     assert len(instructions) > 0
 
     assert instructions[0].group is None  # label
