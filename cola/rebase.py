@@ -73,15 +73,11 @@ class RebaseInstructionParser(object):
                     instruction = cls_.new(group, match, self.options)
                     instructions.append(instruction)
 
-                    if isinstance(instruction, LabelInstruction):
-                        # start a new group
+                    if isinstance(instruction, ResetInstruction):
                         self._build(lines, instructions, instruction)
-                    elif isinstance(instruction, ResetInstruction) or \
-                            isinstance(instruction, MergeInstruction):
-                        # reset/merge closes out a group for same label
-                        if group and instruction.label == group.label:
+                    elif isinstance(instruction, MergeInstruction):
+                        if group and group.label == instruction.label:
                             return instructions
-                        self._build(lines, instructions, instruction)
                     break
 
         return instructions

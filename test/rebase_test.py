@@ -685,11 +685,12 @@ def test_parse_grouping():
     )
     assert len(instructions) > 0
 
-    assert instructions[0].group is None
-    assert instructions[1].group is None
-    assert instructions[2].group == instructions[1]
-    assert instructions[3].group == instructions[1]
-    assert instructions[4].group == instructions[1]
+    assert instructions[0].group is None  # label
+    assert instructions[1].group is None  # reset
+    first = instructions[1]
+    assert instructions[2].group == first  # pick
+    assert instructions[3].group == first  # pick
+    assert instructions[4].group == first  # merge
     assert instructions[5].group is None
 
 
@@ -714,13 +715,15 @@ def test_parse_nested_grouping():
     )
     assert len(instructions) > 0
 
-    assert instructions[0].group is None
-    assert instructions[1].group is None
-    assert instructions[2].group == instructions[1]
-    assert instructions[3].group == instructions[1]
-    assert instructions[4].group == instructions[1]
-    assert instructions[5].group == instructions[4]
-    assert instructions[6].group == instructions[4]
-    assert instructions[7].group == instructions[1]
-    assert instructions[8].group == instructions[1]
-    assert instructions[9].group is None
+    assert instructions[0].group is None  # label
+    assert instructions[1].group is None  # reset
+    first = instructions[1]
+    assert instructions[2].group == first  # pick
+    assert instructions[3].group == first  # label
+    assert instructions[4].group == first  # reset
+    second = instructions[4]
+    assert instructions[5].group == second  # pick
+    assert instructions[6].group == second  # merge
+    assert instructions[7].group == first  # pick
+    assert instructions[8].group == first  # merge
+    assert instructions[9].group is None  # pick
