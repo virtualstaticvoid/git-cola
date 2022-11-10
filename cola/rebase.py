@@ -50,8 +50,11 @@ class RebaseInstructionParser(object):
         comment_char = self.options.get('comment_char', '#')
         comment_matcher = r'^\s*(%s)?\s*' % re.escape(comment_char)
         self._matchers = dict(
-            [(re.compile(comment_matcher + cls_.REGEX), cls_)
-             for _, cls_ in enumerate(RebaseInstruction.list())])
+            [
+                (re.compile(comment_matcher + cls_.REGEX), cls_)
+                for _, cls_ in enumerate(RebaseInstruction.list())
+            ]
+        )
 
     def parse(self, text):
         """Parses git rebase to-do and returns the list of instructions"""
@@ -62,7 +65,7 @@ class RebaseInstructionParser(object):
             instructions = []
 
         for line in lines:
-            # skip blank line
+            # skip blank lines
             if len(line) == 0:
                 continue
 
@@ -73,6 +76,7 @@ class RebaseInstructionParser(object):
                     instruction = cls_.new(group, match, self.options)
                     instructions.append(instruction)
 
+                    # special handling for reset and merge instructions
                     if isinstance(instruction, ResetInstruction):
                         self._build(lines, instructions, instruction)
                     elif isinstance(instruction, MergeInstruction):
@@ -133,9 +137,7 @@ class RebaseInstruction(ABC):
         return self.comment_char + ' '
 
     def actions(self):
-        return (
-            self.command(),
-        )
+        return list(self.command())
 
     def action_index(self):
         return 0
@@ -145,11 +147,13 @@ class CommitInstruction(RebaseInstruction):
     """Commit instruction, with actions to pick, reword, edit,
     squash and drop the commit."""
 
+    # fmt: off
     REGEX = (
         r'(p|pick|r|reword|e|edit|s|squash|d|drop)'
         r'\s+([0-9a-f]{7,40})'
         r'\s+(.+)$'
     )
+    # fmt: on
 
     ACTIONS = (
         PICK,
@@ -164,11 +168,11 @@ class CommitInstruction(RebaseInstruction):
     def new(group, match, options):
         return CommitInstruction(
             group,
-            match.group(1) is None,  # enabled
-            RebaseInstructionParser.unabbrev(match.group(2)),  # action
-            match.group(3),  # commit oid
-            match.group(4),  # summary
-            options
+            match.group(1) is None,
+            RebaseInstructionParser.unabbrev(match.group(2)),
+            match.group(3),
+            match.group(4),
+            options,
         )
 
     def __init__(self, group, enabled, action, oid, summary, options):
@@ -199,7 +203,11 @@ class CommitInstruction(RebaseInstruction):
 
     def instruction(self):
         return '%s%s %s %s' % (
-            super().instruction(), self.action, self.oid, self.summary)
+            super().instruction(),
+            self.action,
+            self.oid,
+            self.summary,
+        )
 
     def actions(self):
         return self.__class__.ACTIONS
@@ -213,26 +221,30 @@ class FixupInstruction(RebaseInstruction):
 
     # TODO: figure out how a fixup can be dropped
 
+    # fmt: off
     REGEX = (
         r'(f|fixup)'
         r'(\s+\-(c|C))?'
         r'\s+([0-9a-f]{7,40})'
         r'\s+(.+)$'
     )
+    # fmt: on
 
     @staticmethod
     def new(group, match, options):
         return FixupInstruction(
             group,
-            match.group(1) is None,  # enabled
-            match.group(4) == 'C',  # use this commit's message?
-            match.group(4) == 'c',  # reword?
-            match.group(5),  # commit oid
-            match.group(6),  # summary
-            options
+            match.group(1) is None,
+            match.group(4) == 'C',
+            match.group(4) == 'c',
+            match.group(5),
+            match.group(6),
+            options,
         )
 
-    def __init__(self, group, enabled, use_commit_message, reword, oid, summary, options):
+    def __init__(
+        self, group, enabled, use_commit_message, reword, oid, summary, options
+    ):
         super().__init__(group, enabled, options)
         self.use_commit_message = use_commit_message
         self.reword = reword
@@ -275,23 +287,26 @@ class FixupInstruction(RebaseInstruction):
             modifier = '-c '
 
         return '%s%s %s%s %s' % (
-            super().instruction(), FIXUP, modifier, self.oid, self.summary)
+            super().instruction(),
+            FIXUP,
+            modifier,
+            self.oid,
+            self.summary,
+        )
 
 
 class BreakInstruction(RebaseInstruction):
     """Break instruction"""
 
+    # fmt: off
     REGEX = (
         r'(b|break)$'
     )
+    # fmt: on
 
     @staticmethod
     def new(group, match, options):
-        return BreakInstruction(
-            group,
-            match.group(1) is None,  # enabled
-            options
-        )
+        return BreakInstruction(group, match.group(1) is None, options)
 
     def command(self):
         return BREAK
@@ -303,19 +318,16 @@ class BreakInstruction(RebaseInstruction):
 class LabelInstruction(RebaseInstruction):
     """Label instruction"""
 
+    # fmt: off
     REGEX = (
         r'(l|label)'
         r'\s+(.+)$'
     )
+    # fmt: on
 
     @staticmethod
     def new(group, match, options):
-        return LabelInstruction(
-            group,
-            match.group(1) is None,  # enabled
-            match.group(3),  # label
-            options
-        )
+        return LabelInstruction(group, match.group(1) is None, match.group(3), options)
 
     def __init__(self, group, enabled, label, options):
         super().__init__(group, enabled, options)
@@ -334,20 +346,22 @@ class LabelInstruction(RebaseInstruction):
 class ResetInstruction(RebaseInstruction):
     """Reset instruction"""
 
+    # fmt: off
     REGEX = (
         r'(t|reset)'
         r'\s+([^\s]+)'
         r'(\s+\#\s+(.+))?$'
     )
+    # fmt: on
 
     @staticmethod
     def new(group, match, options):
         return ResetInstruction(
             group,
-            match.group(1) is None,  # enabled
-            match.group(3),  # label
-            match.group(5),  # comment
-            options
+            match.group(1) is None,
+            match.group(3),
+            match.group(5),
+            options,
         )
 
     def __init__(self, group, enabled, label, comment, options):
@@ -367,30 +381,36 @@ class ResetInstruction(RebaseInstruction):
     def instruction(self):
         if self.comment:
             return '%s%s %s # %s' % (
-                super().instruction(), RESET, self.label, self.comment)
+                super().instruction(),
+                RESET,
+                self.label,
+                self.comment,
+            )
         return '%s%s %s' % (super().instruction(), RESET, self.label)
 
 
 class MergeInstruction(RebaseInstruction):
     """Merge instruction"""
 
+    # fmt: off
     REGEX = (
         r'(m|merge)'
         r'(\s+\-(c|C)\s+([0-9a-f]{7,40}))?'
         r'\s+([^\s]+)'
         r'(\s+\#\s+(.+))?$'
     )
+    # fmt: on
 
     @staticmethod
     def new(group, match, options):
         return MergeInstruction(
             group,
-            match.group(1) is None,  # enabled
-            match.group(4) == 'c',  # reword?
-            match.group(5),  # commit oid
-            match.group(6),  # label
-            match.group(8),  # oneline
-            options
+            match.group(1) is None,
+            match.group(4) == 'c',
+            match.group(5),
+            match.group(6),
+            match.group(8),
+            options,
         )
 
     def __init__(self, group, enabled, reword, oid, label, oneline, options):
@@ -422,25 +442,30 @@ class MergeInstruction(RebaseInstruction):
         if self.oid:
             modifier = '-c ' if self.reword else '-C '
             return '%s%s %s%s %s%s' % (
-                super().instruction(), MERGE, modifier, self.oid, self.label, oneline)
+                super().instruction(),
+                MERGE,
+                modifier,
+                self.oid,
+                self.label,
+                oneline,
+            )
         return '%s%s %s%s' % (super().instruction(), MERGE, self.label, oneline)
 
 
 class UpdateRefInstruction(RebaseInstruction):
     """Update reference instruction"""
 
+    # fmt: off
     REGEX = (
         r'(u|update-ref)'
         r'\s+(.+)$'
     )
+    # fmt: on
 
     @staticmethod
     def new(group, match, options):
         return UpdateRefInstruction(
-            group,
-            match.group(1) is None,  # enabled
-            match.group(3),  # branch
-            options
+            group, match.group(1) is None, match.group(3), options
         )
 
     def __init__(self, group, enabled, branch, options):
@@ -460,19 +485,16 @@ class UpdateRefInstruction(RebaseInstruction):
 class ExecInstruction(RebaseInstruction):
     """Execute instruction"""
 
+    # fmt: off
     REGEX = (
         r'(x|exec)'
         r'\s+(.+)$'
     )
+    # fmt: on
 
     @staticmethod
     def new(group, match, options):
-        return ExecInstruction(
-            group,
-            match.group(1) is None,  # enabled
-            match.group(2),  # command
-            options
-        )
+        return ExecInstruction(group, match.group(1) is None, match.group(2), options)
 
     def __init__(self, group, enabled, command, options):
         super().__init__(group, enabled, options)
