@@ -47,7 +47,7 @@ def test_parse_pick():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.CommitInstruction)
@@ -69,7 +69,7 @@ def test_parse_pick_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.CommitInstruction)
@@ -91,7 +91,7 @@ def test_parse_reword():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.CommitInstruction)
@@ -113,7 +113,7 @@ def test_parse_reword_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.CommitInstruction)
@@ -135,7 +135,7 @@ def test_parse_edit():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.CommitInstruction)
@@ -157,7 +157,7 @@ def test_parse_edit_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.CommitInstruction)
@@ -179,7 +179,7 @@ def test_parse_squash():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.CommitInstruction)
@@ -201,7 +201,7 @@ def test_parse_squash_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.CommitInstruction)
@@ -223,7 +223,7 @@ def test_parse_drop():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.CommitInstruction)
@@ -245,7 +245,7 @@ def test_parse_drop_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.CommitInstruction)
@@ -267,7 +267,7 @@ def test_parse_fixup():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.FixupInstruction)
@@ -290,7 +290,7 @@ def test_parse_fixup_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.FixupInstruction)
@@ -313,7 +313,7 @@ def test_parse_fixup_use_commit_message():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.FixupInstruction)
@@ -336,7 +336,7 @@ def test_parse_fixup_use_commit_message_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.FixupInstruction)
@@ -359,7 +359,7 @@ def test_parse_fixup_reword():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.FixupInstruction)
@@ -382,7 +382,7 @@ def test_parse_fixup_reword_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.FixupInstruction)
@@ -405,7 +405,7 @@ def test_parse_break():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.BreakInstruction)
@@ -424,7 +424,7 @@ def test_parse_break_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.BreakInstruction)
@@ -443,7 +443,7 @@ def test_parse_label():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.LabelInstruction)
@@ -463,7 +463,7 @@ def test_parse_label_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.LabelInstruction)
@@ -472,6 +472,25 @@ def test_parse_label_disabled():
         assert instruction.label == 'foo-bar'
         assert instruction.message() is None
         assert instruction.instruction() == '# label foo-bar'
+
+
+def test_parse_branch():
+    # fmt: off
+    instructions = rebase.RebaseInstructionParser().parse(
+        (
+            '# Branch foo\n'
+        )
+    )
+    # fmt: on
+    assert len(instructions) == 1
+
+    for instruction in instructions:
+        assert isinstance(instruction, rebase.BranchInstruction)
+        assert instruction.command() is None
+        assert instruction.branch == 'foo'
+        assert instruction.reference() == 'foo'
+        assert instruction.message() is None
+        assert instruction.instruction() == '# Branch foo'
 
 
 def test_parse_reset():
@@ -483,7 +502,7 @@ def test_parse_reset():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.ResetInstruction)
@@ -567,7 +586,7 @@ def test_parse_merge():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.MergeInstruction)
@@ -590,7 +609,7 @@ def test_parse_merge_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.MergeInstruction)
@@ -613,7 +632,7 @@ def test_parse_merge_commit():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.MergeInstruction)
@@ -636,7 +655,7 @@ def test_parse_merge_commit_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.MergeInstruction)
@@ -659,7 +678,7 @@ def test_parse_merge_commit_reword():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.MergeInstruction)
@@ -682,7 +701,7 @@ def test_parse_merge_commit_reword_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.MergeInstruction)
@@ -705,7 +724,7 @@ def test_parse_update_ref():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.UpdateRefInstruction)
@@ -725,7 +744,7 @@ def test_parse_update_ref_disabled():
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 2
 
     for instruction in instructions:
         assert isinstance(instruction, rebase.UpdateRefInstruction)
@@ -740,58 +759,60 @@ def test_parse_grouping():
     # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
-            'label foo\n'
-            'reset foo\n'
+            'label onto\n'
+            '# Branch foo\n'
+            'reset onto\n'
             'pick 97e14c2 a comment\n'
             'pick 97e14c3 b comment\n'
-            'merge -C 97e14c4 foo\n'
-            'pick 97e14c5 a comment\n'
+            'merge -C 97e14c4 onto\n'
+            'pick 97e14c5 c comment\n'
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 7
 
     assert instructions[0].group is None  # label
-    assert instructions[1].group is None  # reset
-    first = instructions[1]
-    assert instructions[2].group == first  # pick
-    assert instructions[3].group == first  # pick
-    assert instructions[4].group == first  # merge
-    assert instructions[5].group is None
+    assert instructions[1].group is None  # branch comment
+    assert instructions[2].group is None  # reset
+    group = instructions[2]
+    assert instructions[3].group == group  # pick
+    assert instructions[4].group == group  # pick
+    assert instructions[5].group == group  # merge
+    assert instructions[6].group is None  # pick
 
 
 def test_parse_nested_grouping():
     # fmt: off
     instructions = rebase.RebaseInstructionParser().parse(
         (
-            'label foo\n'
-            '\n'
-            'reset foo\n'
+            'label onto\n'
+            '# Branch foo\n'
+            'reset onto\n'
             'pick 97e14c2 a comment\n'
             'label bar\n'
-            '\n'
-            'reset bar\n'
+            '# Branch bar\n'
+            'reset bar # a comment\n'
             'pick 97e14c3 b comment\n'
             'merge -C 97e14c4 bar\n'
-            '\n'
             'pick 97e14c5 c comment\n'
             'merge -C 97e14c6 foo\n'
-            '\n'
             'pick 97e14c7 a comment\n'
         )
     )
     # fmt: on
-    assert len(instructions) > 0
+    assert len(instructions) == 12
 
     assert instructions[0].group is None  # label
-    assert instructions[1].group is None  # reset
-    first = instructions[1]
-    assert instructions[2].group == first  # pick
-    assert instructions[3].group == first  # label
-    assert instructions[4].group == first  # reset
-    second = instructions[4]
-    assert instructions[5].group == second  # pick
-    assert instructions[6].group == second  # merge
-    assert instructions[7].group == first  # pick
-    assert instructions[8].group == first  # merge
-    assert instructions[9].group is None  # pick
+    assert instructions[1].group is None  # branch comment
+    assert instructions[2].group is None  # reset
+    first = instructions[2]
+    assert instructions[3].group == first  # pick
+    assert instructions[4].group == first  # label
+    assert instructions[5].group == first  # branch comment
+    assert instructions[6].group == first  # reset
+    second = instructions[6]
+    assert instructions[7].group == second  # pick
+    assert instructions[8].group == second  # merge
+    assert instructions[9].group == first  # pick
+    assert instructions[10].group == first  # merge
+    assert instructions[11].group is None  # pick

@@ -49,6 +49,8 @@ class RebaseInstructionParser(object):
 
         comment_char = self.options.get('comment_char', '#')
         comment_matcher = r'^\s*(%s)?\s*' % re.escape(comment_char)
+
+        # build dictionary of regular expressions by instruction class
         self._matchers = dict(
             [
                 (re.compile(comment_matcher + cls_.REGEX), cls_)
@@ -76,7 +78,8 @@ class RebaseInstructionParser(object):
                     instruction = cls_.new(group, match, self.options)
                     instructions.append(instruction)
 
-                    # special handling for reset and merge instructions
+                    # special handling: reset and merge instructions
+                    # signify the start and end of a merged branch
                     if isinstance(instruction, ResetInstruction):
                         self._build(lines, instructions, instruction)
                     elif isinstance(instruction, MergeInstruction):
@@ -102,6 +105,7 @@ class RebaseInstruction(ABC):
             ResetInstruction,
             MergeInstruction,
             UpdateRefInstruction,
+            BranchInstruction,
         )
 
     def __init__(self, group, enabled, options=None):
@@ -137,7 +141,7 @@ class RebaseInstruction(ABC):
         return self.comment_char + ' '
 
     def actions(self):
-        return list(self.command())
+        return [self.command()]
 
     def action_index(self):
         return 0
@@ -302,6 +306,7 @@ class BreakInstruction(RebaseInstruction):
     REGEX = (
         r'(b|break)$'
     )
+
     # fmt: on
 
     @staticmethod
@@ -323,6 +328,7 @@ class LabelInstruction(RebaseInstruction):
         r'(l|label)'
         r'\s+(.+)$'
     )
+
     # fmt: on
 
     @staticmethod
@@ -343,6 +349,42 @@ class LabelInstruction(RebaseInstruction):
         return '%s%s %s' % (super().instruction(), LABEL, self.label)
 
 
+class BranchInstruction(RebaseInstruction):
+    """Branch instruction
+
+    NOTE: Whilst it isn't an instruction per se, it represents the
+    branch name which (sometimes) precedes a reset instruction.
+    """
+
+    # fmt: off
+    REGEX = (
+        r'Branch (.+)'
+    )
+
+    # fmt: on
+
+    @staticmethod
+    def new(group, match, options):
+        return BranchInstruction(
+            group,
+            match.group(2),
+            options,
+        )
+
+    def __init__(self, group, branch, options):
+        super().__init__(group, True, options)
+        self.branch = branch
+
+    def command(self):
+        return None
+
+    def reference(self):
+        return self.branch
+
+    def instruction(self):
+        return '%s Branch %s' % (self.comment_char, self.branch)
+
+
 class ResetInstruction(RebaseInstruction):
     """Reset instruction"""
 
@@ -352,6 +394,7 @@ class ResetInstruction(RebaseInstruction):
         r'\s+([^\s]+)'
         r'(\s+\#\s+(.+))?$'
     )
+
     # fmt: on
 
     @staticmethod
@@ -399,6 +442,7 @@ class MergeInstruction(RebaseInstruction):
         r'\s+([^\s]+)'
         r'(\s+\#\s+(.+))?$'
     )
+
     # fmt: on
 
     @staticmethod
@@ -460,6 +504,7 @@ class UpdateRefInstruction(RebaseInstruction):
         r'(u|update-ref)'
         r'\s+(.+)$'
     )
+
     # fmt: on
 
     @staticmethod
@@ -490,6 +535,7 @@ class ExecInstruction(RebaseInstruction):
         r'(x|exec)'
         r'\s+(.+)$'
     )
+
     # fmt: on
 
     @staticmethod
