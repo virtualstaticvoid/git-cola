@@ -103,3 +103,12 @@ def app_context():
 
     os.chdir(current_directory)
     shutil.rmtree(tmp_directory, onerror=remove_readonly)
+
+
+def raisesError(error_type, block):
+    try:
+        block()
+    except error_type:
+        return True
+    else:
+        return False
